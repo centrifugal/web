@@ -1307,10 +1307,19 @@ export const PresenceForm = ({
   sendRequest,
 }: FormProps) => {
   const [channel, setChannel] = useState('')
+  const [limit, setLimit] = useState('')
+  const [cursor, setCursor] = useState('')
+  const [ordered, setOrdered] = useState(false)
+  const [reverse, setReverse] = useState(false)
 
   const handleFormSubmit = (event: React.SyntheticEvent<HTMLFormElement>) => {
     event.preventDefault()
-    sendRequest({ channel: channel })
+    const params: any = { channel }
+    if (limit.trim()) params.limit = parseInt(limit)
+    if (cursor.trim()) params.cursor = cursor.trim()
+    if (ordered) params.ordered = true
+    if (ordered && reverse) params.reverse = true
+    sendRequest(params)
   }
 
   return (
@@ -1327,6 +1336,52 @@ export const PresenceForm = ({
         onChange={event => setChannel(event.target.value)}
         value={channel}
       />
+      <Grid container spacing={2}>
+        <Grid size={6}>
+          <TextField
+            margin="normal"
+            fullWidth
+            label="Limit"
+            type="number"
+            autoComplete="off"
+            helperText="Clients per page; leave empty for all at once"
+            onChange={e => setLimit(e.target.value)}
+            value={limit}
+          />
+        </Grid>
+        <Grid size={6}>
+          <TextField
+            margin="normal"
+            fullWidth
+            label="Cursor"
+            autoComplete="off"
+            helperText="next_cursor of the previous page"
+            onChange={e => setCursor(e.target.value)}
+            value={cursor}
+          />
+        </Grid>
+      </Grid>
+      <FormGroup row>
+        <FormControlLabel
+          control={
+            <Checkbox
+              checked={ordered}
+              onChange={e => setOrdered(e.target.checked)}
+            />
+          }
+          label="Ordered by join time"
+        />
+        <FormControlLabel
+          control={
+            <Checkbox
+              checked={reverse}
+              disabled={!ordered}
+              onChange={e => setReverse(e.target.checked)}
+            />
+          }
+          label="Reverse (newest first)"
+        />
+      </FormGroup>
       <SubmitButton loading={loading} text="Presence" />
     </Box>
   )
